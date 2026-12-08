@@ -1,23 +1,10 @@
 import { defineCommand } from 'citty'
-import MailComposer from 'nodemailer/lib/mail-composer/index.js'
-import type { SendMailOptions } from 'nodemailer'
 import { simpleParser } from 'mailparser'
 import { loadValidatedConfig } from '../lib/config.js'
 import { withClient, withInbox, findDraftsMailbox } from '../lib/imap.js'
 import { replySubject, replyMeta, replyTarget, replyAllRecipients } from '../lib/reply.js'
+import { buildMime } from '../lib/mime.js'
 import { configArg } from '../lib/cli.js'
-
-function buildMime(mail: SendMailOptions): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    new MailComposer(mail).compile().build((error, message) => {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(message)
-      }
-    })
-  })
-}
 
 const draftReply = defineCommand({
   meta: { name: 'draft-reply', description: 'Stage a threaded reply in Drafts' },

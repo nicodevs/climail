@@ -22,8 +22,9 @@ climail splits the two capabilities so you can hand over the tedious half
 without handing over your outbox:
 
 - **Read and organize** needs only the IMAP block: `list`, `search`, `read`,
-  `labels`, `label`, `mark`, `archive`, `move`. `draft-reply` writes a proper
-  threaded reply into your **Drafts** and nothing leaves your account.
+  `labels`, `label`, `mark`, `archive`, `move`. `draft` writes a new message and
+  `draft-reply` a proper threaded reply into your **Drafts**, and nothing leaves
+  your account.
 - **Send** needs an `smtp.host` you add on purpose. `npx climail init` leaves it
   empty unless you type one, so `send` and `forward` — the only commands that put
   mail on the wire under your name — stay locked until you opt in.
@@ -71,6 +72,7 @@ npx climail <command>
 | `read <uid>` | Fetch one message by UID: parsed body (text + html) and attachment metadata. Flags: `--save-attachments <dir>` writes attachments to disk and returns their paths; `--mailbox <name>` reads from a folder other than the Inbox. |
 | `label <uid> <name>` | Apply a Gmail label to a message. Gmail labels are mailboxes, so the message is copied into the label (it stays in its source mailbox). Creates the label if needed. Flag: `--mailbox <name>` labels a message in a folder other than the Inbox. |
 | `mark <uid> <action>` | Set message flags. Actions: `read`/`unread` (toggle `\Seen`), `flag`/`unflag` and the aliases `star`/`unstar` (toggle `\Flagged`). Flag: `--mailbox <name>` marks a message in a folder other than the Inbox. |
+| `draft` | Stage a new message in the Drafts folder. Flags: `--to a,b`, `--cc a,b`, `--bcc a,b`, `--subject`, `--body "<text>"`, `--html "<p>…"`, `--attach file1,file2`. Every flag is optional, so you can leave the recipients for later. **Drafts only, nothing is sent.** Review and send from your mail client, or with `send --draft <uid>`. |
 | `draft-reply <uid>` | Stage a threaded reply to a message in the Drafts folder. Flags: `--body "<text>"`, `--all` (reply to everyone: sender in To, other recipients in Cc). **Drafts only, nothing is sent** (IMAP cannot send; that needs SMTP). Review and send from your mail client. |
 | `send` | Send mail over SMTP (requires `smtp.host`). Three modes: a new email (`--to`, `--subject`, `--body`); a threaded reply (`--to`, `--reply-to <uid>`, `--body`, which carries `In-Reply-To`/`References`, add `--all` for reply-all); or an existing draft (`--draft <uid>`, which sends it and removes it from Drafts). Extras for new/reply: `--cc a,b`, `--bcc a,b`, `--html "<p>…"`, `--attach file1,file2`. |
 | `forward <uid>` | Forward a message to a new recipient over SMTP. Flags: `--to <address>` (required), `--body "<note>"`. Keeps the original's attachments. |
@@ -90,6 +92,7 @@ npx climail mark 167 read
 npx climail list --mailbox "[Gmail]/All Mail" --unread
 npx climail mark 167 read --mailbox "[Gmail]/All Mail"
 npx climail label 167 Triaged
+npx climail draft --to a@b.com --subject "Weekly update" --html "<p>Here is what shipped.</p>"
 npx climail draft-reply 167 --all --body "Thanks, will take a look."
 npx climail send --to them@example.com --reply-to 167 --all --body "On it."
 npx climail send --to a@b.com --subject "Report" --body "Attached." --attach ./report.pdf
