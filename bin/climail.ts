@@ -8,6 +8,7 @@ import { labels } from '../commands/labels.js'
 import { read } from '../commands/read.js'
 import { label } from '../commands/label.js'
 import { mark } from '../commands/mark.js'
+import { draft } from '../commands/draft.js'
 import { draftReply } from '../commands/draft-reply.js'
 import { send } from '../commands/send.js'
 import { forward } from '../commands/forward.js'
@@ -23,6 +24,7 @@ const subCommands: Record<string, CommandDef<any>> = {
   read,
   label,
   mark,
+  draft,
   'draft-reply': draftReply,
   send,
   forward,

@@ -1,11 +1,11 @@
 import { defineCommand } from 'citty'
-import { basename } from 'path'
 import { simpleParser } from 'mailparser'
 import { loadValidatedConfig, type Config } from '../lib/config.js'
 import { createTransport } from '../lib/smtp.js'
 import { withClient, withInbox, withMailbox, findDraftsMailbox } from '../lib/imap.js'
 import { addresses } from '../lib/address.js'
 import { replySubject, replyMeta, replyAllRecipients } from '../lib/reply.js'
+import { splitList, buildAttachments } from '../lib/mime.js'
 import { configArg } from '../lib/cli.js'
 
 type Transport = ReturnType<typeof createTransport>
@@ -21,22 +21,6 @@ type SendOptions = {
   'reply-to'?: string
   draft?: string
   all?: boolean
-}
-
-function splitList(value: string | undefined) {
-  if (!value) {
-    return []
-  }
-
-  return value
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean)
-}
-
-// Passing { path } lets nodemailer read each file from disk itself.
-function buildAttachments(value: string | undefined) {
-  return splitList(value).map((path) => ({ filename: basename(path), path }))
 }
 
 async function sendDraft(config: Config, transport: Transport, uid: string) {

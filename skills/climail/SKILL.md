@@ -27,6 +27,7 @@ Config lives at `~/.config/climail.conf` (IMAP credentials; SMTP only for sendin
 | `labels` | List labels/folders. `--counts` adds per-label totals (slower). |
 | `label <uid> <name>` | Apply a Gmail label (copies into it; stays in source mailbox). Creates it if missing. `--mailbox <name>` to label from another folder. |
 | `mark <uid> <action>` | Flags. Actions: `read`/`unread`, `flag`/`unflag` (aliases `star`/`unstar`). `--mailbox <name>` to mark in another folder. |
+| `draft` | Stage a new message in Drafts — **nothing is sent**. `--to a,b --cc --bcc --subject --body --html --attach f1,f2`, all optional. |
 | `draft-reply <uid>` | Stage a threaded reply in Drafts — **nothing is sent**. `--body "<text>"`, `--all` (reply-all). |
 | `send` | Send over SMTP (needs `smtp.host`). New: `--to --subject --body`. Reply: `--to --reply-to <uid> --body` (`--all` for reply-all). Draft: `--draft <uid>`. Extras: `--cc`, `--bcc`, `--html`, `--attach f1,f2`. |
 | `forward <uid>` | Forward over SMTP. `--to <address>` (required), `--body "<note>"`. Keeps attachments. |
@@ -41,10 +42,11 @@ Add `--config <path>` to any command to use a config file other than the default
 - **Triage the inbox:** `npx climail list --unread` → for each UID `npx climail read <uid>` → then `mark`, `label`, `archive`, or `draft-reply`.
 - **Find something:** `npx climail search --from boss@work.com --since 2026-06-01 --unread`.
 - **Work outside the Inbox:** archived/labeled mail lives in `[Gmail]/All Mail` with a different UID than it had in the Inbox. Point `list`/`search`/`read`/`mark`/`label` at it with `--mailbox`, e.g. `npx climail list --mailbox "[Gmail]/All Mail" --unread` then `npx climail mark <uid> read --mailbox "[Gmail]/All Mail"`.
+- **Write a new email:** stage it with `draft` for the user to review and send.
 - **Reply to a thread:** draft first with `draft-reply` for the user to review, or send directly with `npx climail send --to them@example.com --reply-to <uid> --body "..."`.
 
 ## Rules
 
 - Always prefix commands with `npx climail`.
-- `draft-reply` never sends — only `send` and `forward` deliver mail. Confirm with the user before sending on their behalf.
+- `draft` and `draft-reply` never send — only `send` and `forward` deliver mail. Confirm with the user before sending on their behalf.
 - Never print or commit the contents of `climail.conf` — it holds credentials.
